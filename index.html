@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>体験型：アナログvsデジタル劣化実験ラボ</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="game-container">
+        <!-- タイトル -->
+        <div id="screen-title" class="screen active">
+            <div class="flask-border"><img src="./analog_lab.png" alt="実験ラボ"></div>
+            <h1 class="lab-title">A/D LABORATORY</h1>
+            <h2>アナログvsデジタル劣化実験ラボ</h2>
+            <p class="subtitle">～連続と離散の境界線～</p>
+            <button class="l-btn" onclick="startGame()">🧪 実験を開始する</button>
+        </div>
+
+        <!-- STAGE 1: 波形のサンプリング体験 -->
+        <div id="screen-stage1" class="screen">
+            <h2>🧪 実験1: サンプリングを体感！</h2>
+            <p class="stage-desc">スライダーでサンプリング周波数を変えると波形がどう変わるか観察しよう！</p>
+            <canvas id="wave-canvas" width="560" height="200"></canvas>
+            <div class="slider-group">
+                <label>サンプリング回数: <span id="sample-count-val">4</span>回</label>
+                <input type="range" id="sample-count" min="2" max="50" value="4" oninput="drawWave()">
+            </div>
+            <div class="compare-text" id="sample-quality"></div>
+            <div class="mission-box">
+                <p class="mission-label">🎯 実験目標</p>
+                <p class="mission-target">サンプリング回数を増やして、アナログ波形にどれだけ近づけるか試そう！20回以上で「CD音質級」に到達！</p>
+            </div>
+            <button class="l-btn" id="s1-next" onclick="checkStage1()" disabled>CDレベルにしてから次へ ▶</button>
+        </div>
+
+        <!-- STAGE 2: 量子化ビット数体験 -->
+        <div id="screen-stage2" class="screen">
+            <h2>🧪 実験2: 量子化ビット数の影響！</h2>
+            <p class="stage-desc">ビット数を変えると、値の精度がどう変わるか視覚的に体感しよう！</p>
+            <canvas id="quant-canvas" width="560" height="200"></canvas>
+            <div class="slider-group">
+                <label>量子化ビット数: <span id="quant-bit-val">2</span>bit (<span id="quant-levels">4</span>段階)</label>
+                <input type="range" id="quant-bit" min="1" max="8" value="2" oninput="drawQuant()">
+            </div>
+            <div class="compare-text" id="quant-quality"></div>
+            <div class="mission-box">
+                <p class="mission-label">🎯 実験目標</p>
+                <p class="mission-target">ビット数を増やすと段階が細かくなる！4bit(16段階)以上にしてなめらかさを体感しよう！</p>
+            </div>
+            <button class="l-btn" id="s2-next" onclick="checkStage2()" disabled>4bit以上にしてから次へ ▶</button>
+        </div>
+
+        <!-- STAGE 3: コピー劣化実験 -->
+        <div id="screen-stage3" class="screen">
+            <h2>🧪 実験3: コピー劣化の比較！</h2>
+            <p class="stage-desc">アナログコピーとデジタルコピーを何度も繰り返して、劣化の違いを目で見よう！</p>
+            <div class="copy-area">
+                <div class="copy-col">
+                    <h3 class="copy-label">📼 アナログコピー</h3>
+                    <canvas id="analog-canvas" width="250" height="150"></canvas>
+                    <button class="l-btn copy-btn" onclick="analogCopy()">📼 ダビング！</button>
+                    <p class="copy-count">コピー回数: <span id="analog-count">0</span></p>
+                </div>
+                <div class="copy-col">
+                    <h3 class="copy-label">💿 デジタルコピー</h3>
+                    <canvas id="digital-canvas" width="250" height="150"></canvas>
+                    <button class="l-btn copy-btn" onclick="digitalCopy()">💿 コピー！</button>
+                    <p class="copy-count">コピー回数: <span id="digital-count">0</span></p>
+                </div>
+            </div>
+            <div class="copy-result" id="copy-result"></div>
+            <div class="mission-box">
+                <p class="mission-label">🎯 実験目標</p>
+                <p class="mission-target">両方とも5回以上コピーして違いを観察！アナログはどんどん劣化するが、デジタルは…？</p>
+            </div>
+            <button class="l-btn" id="s3-next" onclick="checkStage3()" disabled>実験完了 ▶</button>
+        </div>
+
+        <!-- ゲームオーバー -->
+        <div id="screen-gameover" class="screen">
+            <h1 class="gameover-title">LAB ACCIDENT</h1>
+            <p class="gameover-subtitle">実験室が爆発した…</p>
+            <img src="./analog_lab.png" alt="事故" style="width:100px;filter:grayscale(100%) hue-rotate(180deg);margin-bottom:20px;border-radius:50%;">
+            <button class="l-btn" onclick="startGame()">↻ 実験をやり直す</button>
+        </div>
+
+        <!-- クリア -->
+        <div id="screen-clear" class="screen">
+            <img src="./analog_victory.png" alt="実験完了" style="width:120px;height:120px;object-fit:cover;border-radius:50%;border:2px solid #64ffda;margin-bottom:15px;">
+            <h1 class="clear-title">EXPERIMENT COMPLETE!</h1>
+            <p class="clear-subtitle">すべての実験が成功した！</p>
+            <div class="summary-box">
+                <h3>📝 今日の学び</h3>
+                <ul>
+                    <li>デジタル化 = 標本化→量子化→符号化</li>
+                    <li>サンプリング回数を増やす → より原音に近づく</li>
+                    <li>量子化ビット数を増やす → より精密になる</li>
+                    <li>デジタルコピーは劣化しない！アナログは劣化する</li>
+                    <li>ただしデジタル化では必ず量子化誤差が発生する</li>
+                </ul>
+            </div>
+            <div class="password-box">
+                <p>🗝️ Google Classroomの解答に以下の「あいことば」を入力してください。</p>
+                <p class="password-text">アナログレコードを10回コピーしたら猫の鳴き声になった</p>
+            </div>
+            <button class="l-btn" onclick="location.reload()">もう一度実験する</button>
+        </div>
+    </div>
+    <script src="main.js"></script>
+</body>
+</html>
